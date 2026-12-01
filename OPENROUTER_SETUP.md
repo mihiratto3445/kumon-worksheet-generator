@@ -8,7 +8,7 @@ Your API key has been configured! The `.env` file should contain:
 
 ```
 AI_PROVIDER=openrouter
-OPENROUTER_API_KEY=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
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 OPENAI_MODEL=openai/gpt-4
 ```
 
@@ -22,7 +22,7 @@ cp env.template .env
 
 # Edit .env and set:
 # AI_PROVIDER=openrouter
-# OPENROUTER_API_KEY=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
+# OPENROUTER_API_KEY=your_openrouter_api_key_here
 # OPENAI_MODEL=openai/gpt-4
 ```
 
