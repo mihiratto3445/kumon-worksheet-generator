@@ -1,6 +1,6 @@
 """
-Kumon Worksheet Generator
-Main Flask application for generating Kumon-style worksheets
+Math Worksheet Generator
+Main Flask application for generating math practice worksheets
 """
 
 from flask import Flask, render_template, request, jsonify, send_file
@@ -16,28 +16,28 @@ app = Flask(__name__)
 env = os.environ.get('FLASK_ENV', 'development')
 app.config.from_object(config[env])
 
-# Load Kumon levels data
-with open('kumon_levels.json', 'r') as f:
-    KUMON_LEVELS = json.load(f)
+# Load levels data
+with open('levels.json', 'r') as f:
+    LEVELS = json.load(f)
 
 @app.route('/')
 def index():
     """Main page with dropdowns for level and topic selection"""
-    return render_template('index.html', levels=KUMON_LEVELS)
+    return render_template('index.html', levels=LEVELS)
 
 @app.route('/api/levels')
 def get_levels():
     """API endpoint to get all available levels"""
-    levels_list = [{"id": key, **value} for key, value in KUMON_LEVELS.items()]
+    levels_list = [{"id": key, **value} for key, value in LEVELS.items()]
     return jsonify(levels_list)
 
 @app.route('/api/topics/<level>')
 def get_topics(level):
     """API endpoint to get topics for a specific level"""
-    if level in KUMON_LEVELS:
+    if level in LEVELS:
         return jsonify({
-            "topics": KUMON_LEVELS[level]["topics"],
-            "layout_style": KUMON_LEVELS[level]["layout_style"]
+            "topics": LEVELS[level]["topics"],
+            "layout_style": LEVELS[level]["layout_style"]
         })
     return jsonify({"error": "Level not found"}), 404
 
@@ -63,7 +63,7 @@ def generate_worksheet():
         
         # Generate worksheet
         worksheet_gen = WorksheetGenerator()
-        layout_style = KUMON_LEVELS[level]["layout_style"]
+        layout_style = LEVELS[level]["layout_style"]
         pdf_path = worksheet_gen.generate_pdf(
             problems=problems,
             level=level,

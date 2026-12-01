@@ -1,6 +1,6 @@
-# Kumon Worksheet Generator
+# Math Worksheet Generator
 
-Generate custom Kumon-style math worksheets for any level and topic! This tool uses AI to generate problems and creates professionally formatted worksheets with front and back pages that match Kumon's design style.
+Generate custom math practice worksheets for any level and topic! This tool uses AI to generate problems and creates professionally formatted worksheets with front and back pages.
 
 Todo:
 add these data sources
@@ -12,10 +12,10 @@ add these data sources
 
 ## Features
 
-- 🎯 **All Kumon Levels**: Support for Levels 6A through O
+- 🎯 **All Levels**: Support for Levels 6A through O
 - 📚 **Topic Selection**: Choose from specific topics within each level
 - 🤖 **AI Problem Generation**: Automatically generates problems using OpenAI or OpenRouter.io
-- 📄 **Professional Layout**: Adaptive layouts that match Kumon's style (Level B vs Level H differences)
+- 📄 **Professional Layout**: Adaptive layouts per level (Level B vs Level H differences)
 - 🔄 **Front & Back Pages**: Automatically splits problems across front and back
 - 📥 **PDF Export**: Download worksheets as PDF files
 
@@ -40,7 +40,7 @@ Visit **http://localhost:5000** and start generating worksheets!
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/tejvirmann/kumon-worksheet-generator.git
+   git clone https://github.com/mihiratto3445/kumon-worksheet-generator.git
    cd kumon-worksheet-generator
    ```
 
@@ -101,7 +101,7 @@ Visit **http://localhost:5000** and start generating worksheets!
 
 ## Usage
 
-1. Select a Kumon level from the dropdown (e.g., Level B, Level H, Level K)
+1. Select a level from the dropdown (e.g., Level B, Level H, Level K)
 2. Choose a topic within that level
 3. Specify the number of problems (default: 10)
 4. Click "Generate Worksheet"
@@ -142,7 +142,7 @@ kumon-worksheet-generator/
 ├── app.py                  # Flask web application
 ├── problem_generator.py    # AI problem generation
 ├── worksheet_generator.py  # PDF worksheet creation
-├── kumon_levels.json       # Level and topic data
+├── levels.json       # Level and topic data
 ├── templates/
 │   └── index.html         # Web interface
 ├── output/                # Generated PDFs (created automatically)
@@ -151,9 +151,9 @@ kumon-worksheet-generator/
 
 ## Image Analysis Complete ✅
 
-The worksheet generator has been fully updated to match actual Kumon worksheet styling based on analysis of real Kumon worksheets (Levels H and K):
+Worksheet layout:
 
-- **Header Design**: KUMON logo, level identifier, centered title, student info fields, performance tracking table
+- **Header Design**: Worksheet heading, level identifier, centered title, student info fields, performance tracking table
 - **Typography**: Clean sans-serif fonts with proper sizing (Level H: 11pt, Level K: 10pt)
 - **Layout Adaptation**: 
   - Level H and simpler levels: Single column layout with generous spacing
