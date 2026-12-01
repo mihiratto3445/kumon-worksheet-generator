@@ -1,5 +1,5 @@
 """
-Per-topic problem formats for every Kumon level.
+Per-topic problem formats for every level.
 
 Each topic has:
   - instruction: printed on the worksheet so the student knows what to do
@@ -828,7 +828,7 @@ def difficulty(problem):
 
 def generate(level, topic, num_problems, rng=None):
     """
-    Random solvable problems for a topic, ordered from easy to hard like a Kumon page.
+    Random solvable problems for a topic, ordered from easy to hard.
     A larger pool is generated, sorted by difficulty and sampled evenly across it, so the
     sheet starts with the easiest problems and builds steadily to the hardest.
     """

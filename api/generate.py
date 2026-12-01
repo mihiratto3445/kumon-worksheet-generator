@@ -1,6 +1,6 @@
 """
 Vercel serverless function: /api/generate
-Generates Kumon worksheet with AI problems
+Generates a worksheet with AI problems
 """
 
 import json
@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from worksheet_generator import WorksheetGenerator
 from problem_generator import ProblemGenerator
 
-# Load Kumon levels
-with open('kumon_levels.json', 'r') as f:
-    KUMON_LEVELS = json.load(f)
+# Load levels
+with open('levels.json', 'r') as f:
+    LEVELS = json.load(f)
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -42,7 +42,7 @@ class handler(BaseHTTPRequestHandler):
             
             # Generate PDF
             worksheet_gen = WorksheetGenerator()
-            layout_style = KUMON_LEVELS[level]["layout_style"]
+            layout_style = LEVELS[level]["layout_style"]
             
             # Use /tmp for Vercel
             output_dir = '/tmp'

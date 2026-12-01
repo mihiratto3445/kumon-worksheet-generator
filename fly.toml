@@ -1,6 +1,6 @@
-# fly.toml app configuration file generated for kumon-worksheet-generator
+# fly.toml app configuration file generated for math-worksheet-generator
 
-app = "kumon-worksheet-generator"
+app = "math-worksheet-generator"
 primary_region = "iad"
 
 [build]

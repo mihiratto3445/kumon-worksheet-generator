@@ -1,23 +1,23 @@
 """
-Image Analyzer for Kumon Worksheets
-Analyzes provided Kumon worksheet images to extract styling information
+Image Analyzer for Worksheets
+Analyzes provided worksheet images to extract styling information
 """
 
 from PIL import Image
 import os
 import glob
 
-class KumonImageAnalyzer:
+class WorksheetImageAnalyzer:
     def __init__(self):
         self.analysis_results = {}
     
     def analyze_worksheet_image(self, image_path, level=None, page_type='front'):
         """
-        Analyze a Kumon worksheet image to extract design elements
+        Analyze a worksheet image to extract design elements
         
         Args:
             image_path: Path to the worksheet image
-            level: Kumon level (e.g., 'B', 'H') - optional, can be auto-detected
+            level: Level code (e.g., 'B', 'H') - optional, can be auto-detected
             page_type: 'front' or 'back' - optional
             
         Returns:
@@ -110,7 +110,7 @@ class KumonImageAnalyzer:
     
     def analyze_batch(self, image_paths_or_directory, level_info=None):
         """
-        Analyze multiple Kumon worksheet images at once
+        Analyze multiple worksheet images at once
         
         Args:
             image_paths_or_directory: List of image paths or directory path
@@ -146,7 +146,7 @@ class KumonImageAnalyzer:
         self.analysis_results.update(results)
         return results
     
-    def save_analysis_report(self, output_path='kumon_design_spec.json'):
+    def save_analysis_report(self, output_path='analyzed_design_spec.json'):
         """Save all analysis results to a JSON file for reference"""
         import json
         with open(output_path, 'w') as f:

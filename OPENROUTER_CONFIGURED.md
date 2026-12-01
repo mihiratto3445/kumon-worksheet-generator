@@ -2,7 +2,7 @@
 
 ## What Was Done
 
-Your Kumon Worksheet Generator has been configured to use **OpenRouter.io** with your API key.
+Your Math Worksheet Generator has been configured to use **OpenRouter.io** with your API key.
 
 ### Changes Made:
 

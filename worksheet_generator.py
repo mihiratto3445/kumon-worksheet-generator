@@ -1,6 +1,6 @@
 """
 Worksheet Generator
-Creates Kumon-style worksheets with proper formatting and layout matching actual Kumon worksheets
+Creates practice worksheets with front/back pages and level-appropriate layouts
 """
 
 from reportlab.lib.pagesizes import letter
@@ -270,12 +270,12 @@ class WorksheetGenerator:
             }
     
     def setup_styles(self):
-        """Setup text styles based on Kumon worksheet design"""
+        """Setup text styles for the worksheet"""
         self.styles = getSampleStyleSheet()
         
         # Header styles
         self.styles.add(ParagraphStyle(
-            name='KumonLogo',
+            name='HeaderTitle',
             parent=self.styles['Normal'],
             fontSize=18,
             fontName='Helvetica-Bold',
@@ -359,13 +359,13 @@ class WorksheetGenerator:
     def generate_pdf(self, problems, level, topic, layout_style='medium_spaced', output_dir='output',
                      instruction=None):
         """
-        Generate a PDF worksheet with front and back pages matching Kumon style
+        Generate a PDF worksheet with front and back pages
         
         Args:
             problems: List of problem strings
-            level: Kumon level (e.g., 'B', 'H', 'K')
+            level: Level code (e.g., 'B', 'H', 'K')
             topic: Topic name
-            layout_style: Layout style from kumon_levels.json
+            layout_style: Layout style from levels.json
             output_dir: Directory to save PDF
             instruction: What the student should do; defaults to the topic's instruction
             
@@ -440,12 +440,12 @@ class WorksheetGenerator:
         canvas.restoreState()
 
     def _create_header(self, level, topic, page_num=1):
-        """Create the header section matching Kumon style"""
+        """Create the header section"""
         content = []
         
         # Neutral heading and level identifier (top left); no third-party trademarks
         logo_text = "<b>MATH PRACTICE</b>"
-        content.append(Paragraph(logo_text, self.styles['KumonLogo']))
+        content.append(Paragraph(logo_text, self.styles['HeaderTitle']))
         content.append(Spacer(1, 0.1*inch))
         
         # Level identifier (e.g., "K 91 a")
@@ -649,7 +649,7 @@ class WorksheetGenerator:
             vertical_flags = [False] * len(problems)
 
         # Sections of only arithmetic or short number problems (e.g. "56 ÷ 7 =") go in a
-        # compact grid, Kumon drill style, instead of one problem per line
+        # compact grid, drill style, instead of one problem per line
         if problems and all(parse_vertical_arithmetic(p) or is_short_numeric(p) for p in problems):
             return self._create_arithmetic_grid(problems, vertical_flags, start_number)
 
@@ -697,7 +697,7 @@ class WorksheetGenerator:
         return content
     
     def _format_problem(self, problem_text, problem_number):
-        """Format a single problem with Kumon-style numbering"""
+        """Format a single problem with (n) numbering"""
         return f"<b>({problem_number})</b> {problem_text}"
 
 

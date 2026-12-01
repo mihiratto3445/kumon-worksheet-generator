@@ -33,7 +33,7 @@ Visit: **http://localhost:5000**
 ## That's It! 🎉
 
 The app is now running locally. You can:
-- Select a Kumon level (B, H, K, etc.)
+- Select a level (B, H, K, etc.)
 - Choose a topic
 - Generate worksheets with AI-powered problems
 

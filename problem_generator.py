@@ -1,6 +1,6 @@
 """
 AI Problem Generator
-Generates math problems based on Kumon level and topic
+Generates math problems based on level and topic
 Supports both OpenAI and OpenRouter.io
 """
 
@@ -45,10 +45,10 @@ class ProblemGenerator:
     
     def generate_problems(self, level, topic, num_problems=10):
         """
-        Generate math problems using AI based on Kumon level and topic
+        Generate math problems using AI based on level and topic
         
         Args:
-            level: Kumon level (e.g., 'B', 'H')
+            level: Level code (e.g., 'B', 'H')
             topic: Topic within that level (e.g., 'Multiplication tables (1-10)')
             num_problems: Number of problems to generate
             
@@ -57,7 +57,7 @@ class ProblemGenerator:
         """
         spec = topic_problems.get_topic(level, topic)
         examples = '\n'.join(spec['examples'])
-        prompt = f"""You are generating {num_problems} Kumon-style math problems for Level {level}, topic: {topic}.
+        prompt = f"""You are generating {num_problems} math drill problems for Level {level}, topic: {topic}.
 
 The worksheet already prints this instruction above the problems: "{spec['instruction']}"
 So every problem must be something a student can answer by following that instruction.
@@ -68,7 +68,7 @@ Write the problems in exactly this format (these are examples, do not copy them)
 CRITICAL REQUIREMENTS:
 - Generate ACTUAL, complete, solvable problems with clean answers (whole numbers or simple
   fractions where possible). No placeholders like "Problem 1"
-- Follow Kumon's incremental approach: start easy and get slightly harder
+- Use an incremental mastery approach: start easy and get slightly harder
 - Write EVERY problem on a SINGLE line. Never stack numbers across lines; the worksheet
   layout converts +, - and × of whole numbers into vertical (column) format automatically
 - Write exponents with ^, e.g. x^2 or 2^(x + 1); write square roots as √(...)
@@ -84,7 +84,7 @@ Generate {num_problems} problems now:"""
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are an expert at creating Kumon-style math problems that follow their structured, incremental approach."},
+                    {"role": "system", "content": "You are an expert at creating math drill problems that follow a structured, incremental approach."},
                     {"role": "user", "content": prompt}
                 ],
                 temperature=0.7,
