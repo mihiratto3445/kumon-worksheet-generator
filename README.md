@@ -202,4 +202,4 @@ Problems are written as single lines of text and converted when the PDF is drawn
 
 ## License
 
-MIT License
+MIT License — see [LICENSE](LICENSE). Bundled DejaVu fonts are under their own license (`static/fonts/DejaVu-LICENSE.txt`).
