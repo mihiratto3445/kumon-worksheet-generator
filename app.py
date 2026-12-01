@@ -132,5 +132,9 @@ if __name__ == '__main__':
     os.makedirs('static', exist_ok=True)
     
     port = int(os.environ.get('PORT', 5000))
-    debug = os.environ.get('FLASK_ENV') == 'development'
-    app.run(host='0.0.0.0', port=port, debug=debug)
+    # Bind to localhost by default; set HOST=0.0.0.0 only if you need LAN access.
+    host = os.environ.get('HOST', '127.0.0.1')
+    # The Werkzeug debugger allows arbitrary code execution, so it is opt-in
+    # via FLASK_DEBUG=1 and never enabled when listening beyond localhost.
+    debug = os.environ.get('FLASK_DEBUG') == '1' and host in ('127.0.0.1', 'localhost')
+    app.run(host=host, port=port, debug=debug)

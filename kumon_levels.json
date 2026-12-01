@@ -43,7 +43,7 @@
     "category": "Preschool",
     "topics": [
       "Adding up to 10",
-      "Horizontal addition"
+      "Addition"
     ],
     "layout_style": "large_spaced"
   },
@@ -51,8 +51,8 @@
     "name": "Level A",
     "category": "Elementary",
     "topics": [
-      "Horizontal addition up to 20",
-      "Horizontal subtraction from numbers up to 20",
+      "Addition up to 20",
+      "Subtraction from numbers up to 20",
       "Number bonds"
     ],
     "layout_style": "medium_spaced"
@@ -61,8 +61,8 @@
     "name": "Level B",
     "category": "Elementary",
     "topics": [
-      "Vertical addition",
-      "Vertical subtraction",
+      "Addition",
+      "Subtraction",
       "Multiplication tables (1-10)",
       "Single-digit multiplication"
     ],

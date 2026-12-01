@@ -5,8 +5,10 @@ Supports both OpenAI and OpenRouter.io
 """
 
 import os
+import re
 from openai import OpenAI
 from dotenv import load_dotenv
+import topic_problems
 
 load_dotenv()
 
@@ -53,24 +55,28 @@ class ProblemGenerator:
         Returns:
             List of problem strings
         """
+        spec = topic_problems.get_topic(level, topic)
+        examples = '\n'.join(spec['examples'])
         prompt = f"""You are generating {num_problems} Kumon-style math problems for Level {level}, topic: {topic}.
 
-CRITICAL REQUIREMENTS:
-- Generate ACTUAL math problems, NOT placeholders like "Problem 1" or "Solve this"
-- Each problem must be a complete, solvable mathematical expression
-- Problems should follow Kumon's incremental difficulty approach
-- Format problems exactly as they would appear on a Kumon worksheet
-- Use appropriate notation for the level (e.g., vertical format for Level B multiplication like "  3\\n× 4\\n---")
-- Problems should progress in small, manageable steps
-- Return ONLY the problems, one per line, with NO numbering, NO explanations, NO labels
-- For algebra problems, include the full equation (e.g., "(x - 3) / 2 - (x - 5) / 6 =")
-- For multiplication, show the actual multiplication (e.g., "3 × 4 =")
+The worksheet already prints this instruction above the problems: "{spec['instruction']}"
+So every problem must be something a student can answer by following that instruction.
 
-Example output format:
-3 × 4 =
-5 × 7 =
-(x - 3) / 2 - (x - 5) / 6 =
-2x + 5 = 11
+Write the problems in exactly this format (these are examples, do not copy them):
+{examples}
+
+CRITICAL REQUIREMENTS:
+- Generate ACTUAL, complete, solvable problems with clean answers (whole numbers or simple
+  fractions where possible). No placeholders like "Problem 1"
+- Follow Kumon's incremental approach: start easy and get slightly harder
+- Write EVERY problem on a SINGLE line. Never stack numbers across lines; the worksheet
+  layout converts +, - and × of whole numbers into vertical (column) format automatically
+- Write exponents with ^, e.g. x^2 or 2^(x + 1); write square roots as √(...)
+- For a system of equations, put all its equations on one line separated by " ; "
+- Use "___" for a blank the student fills in
+- Subtraction of whole numbers must not give a negative answer
+- Do NOT repeat the instruction, and add NO numbering, answers, explanations or labels
+- Return ONLY the problems, one per line
 
 Generate {num_problems} problems now:"""
 
@@ -87,75 +93,39 @@ Generate {num_problems} problems now:"""
             
             problems_text = response.choices[0].message.content.strip()
             
-            # Clean up the problems - remove numbering, labels, etc.
-            lines = problems_text.split('\n')
-            problems = []
-            for line in lines:
-                line = line.strip()
-                if not line:
-                    continue
-                # Remove common prefixes like "1. ", "(1) ", "Problem 1: ", etc.
-                import re
-                line = re.sub(r'^(\d+[\.\)\:]|\(?\d+\)|Problem\s+\d+\:?\s*)', '', line, flags=re.IGNORECASE)
-                line = line.strip()
-                # Skip if it's just a placeholder or explanation
-                if line and not any(word in line.lower() for word in ['problem', 'solve', 'find', 'calculate', 'example', 'note']):
-                    problems.append(line)
-            
-            # Filter out invalid problems
-            valid_problems = [p for p in problems if p and len(p) > 2 and not p.startswith('Problem')]
-            
-            # If we got good problems, use them; otherwise generate fallback
-            if len(valid_problems) >= num_problems:
-                return valid_problems[:num_problems]
-            elif len(valid_problems) > 0:
-                # Fill remaining with variations
-                while len(valid_problems) < num_problems:
-                    valid_problems.extend(valid_problems[:num_problems - len(valid_problems)])
-                return valid_problems[:num_problems]
-            else:
-                # Fall back to generated problems
-                print("Warning: AI didn't generate valid problems, using fallback generator")
-                return self._generate_fallback_problems(level, topic, num_problems)
-            
+            problems = clean_ai_lines(problems_text)
+
+            # Top up with generated problems if the AI returned too few
+            if len(problems) < num_problems:
+                if not problems:
+                    print("Warning: AI didn't generate valid problems, using fallback generator")
+                problems += self._generate_fallback_problems(level, topic, num_problems - len(problems))
+            return problems[:num_problems]
+
         except Exception as e:
             # Fallback: Generate simple problems if AI fails
             print(f"Error generating problems with AI: {e}")
             return self._generate_fallback_problems(level, topic, num_problems)
     
     def _generate_fallback_problems(self, level, topic, num_problems):
-        """Generate basic problems as fallback"""
-        import random
-        problems = []
-        
-        topic_lower = topic.lower()
-        
-        for i in range(num_problems):
-            if "multiplication" in topic_lower and level == "B":
-                a = random.randint(2, 9)
-                b = random.randint(2, 9)
-                problems.append(f"{a} × {b} =")
-            elif "addition" in topic_lower or level == "A":
-                a = random.randint(1, 15)
-                b = random.randint(1, 15)
-                problems.append(f"{a} + {b} =")
-            elif "subtraction" in topic_lower:
-                a = random.randint(10, 20)
-                b = random.randint(1, a-1)
-                problems.append(f"{a} - {b} =")
-            elif "fraction" in topic_lower or level in ["E", "F"]:
-                num1, den1 = random.randint(1, 9), random.randint(2, 9)
-                num2, den2 = random.randint(1, 9), random.randint(2, 9)
-                problems.append(f"{num1}/{den1} + {num2}/{den2} =")
-            elif "equation" in topic_lower or level in ["G", "H", "I", "J", "K"]:
-                a, b = random.randint(1, 9), random.randint(1, 9)
-                c = random.randint(5, 20)
-                problems.append(f"{a}x + {b} = {c}")
-            else:
-                # Generic problem
-                a = random.randint(2, 10)
-                b = random.randint(2, 10)
-                problems.append(f"{a} × {b} =")
-        
-        return problems
+        """Generate solvable problems for the topic without the AI"""
+        return topic_problems.generate(level, topic, num_problems)
 
+
+_NUMBERING_RE = re.compile(r'^\s*(?:[-*•]\s+|\(?\d{1,2}[.)]\s+|\(\d{1,2}\)\s*|problem\s+\d+\s*[:.)-]?\s*)', re.IGNORECASE)
+_CHATTER_RE = re.compile(r'^(here|sure|note|example|answer|problems?\b|level\b|topic\b|instruction)', re.IGNORECASE)
+
+
+def clean_ai_lines(text):
+    """Strip numbering, bullets, markdown and chatter from the AI reply, one problem per line"""
+    problems = []
+    for line in text.split('\n'):
+        line = line.strip().strip('`').strip()
+        line = line.replace('**', '')  # markdown bold
+        line = _NUMBERING_RE.sub('', line).strip()
+        if len(line) < 3 or line.endswith(':') or _CHATTER_RE.match(line):
+            continue
+        if not re.search(r'[\d=∫√●_]', line) and 'lim' not in line:
+            continue  # prose, not a problem
+        problems.append(line)
+    return problems

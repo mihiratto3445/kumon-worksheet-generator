@@ -1,14 +1,22 @@
 #!/bin/bash
 # Quick setup script for OpenRouter
+# Usage: OPENROUTER_API_KEY=sk-or-... ./setup_openrouter.sh
+
+if [ -f .env ]; then
+    echo "⚠️  .env already exists; not overwriting it. Edit it directly instead."
+    exit 1
+fi
+
+API_KEY="${OPENROUTER_API_KEY:-your_openrouter_api_key_here}"
 
 echo "Setting up .env file for OpenRouter..."
 
-cat > .env << 'EOF'
+cat > .env << EOF
 # AI Provider Configuration
 AI_PROVIDER=openrouter
 
 # OpenRouter.io API Key
-OPENROUTER_API_KEY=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
+OPENROUTER_API_KEY=${API_KEY}
 
 # Model to use (OpenRouter format)
 # Available models: openai/gpt-4, openai/gpt-3.5-turbo, anthropic/claude-3-opus, etc.
@@ -24,5 +32,7 @@ OUTPUT_DIR=output
 EOF
 
 echo "✅ .env file created with OpenRouter configuration!"
+if [ "$API_KEY" = "your_openrouter_api_key_here" ]; then
+    echo "⚠️  Edit .env and set OPENROUTER_API_KEY before running."
+fi
 echo "You can now run: make run"
-
